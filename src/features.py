@@ -10,6 +10,9 @@ Deliberately NOT used (they describe the player *today*, not at t):
                market_value_in_eur, highest_market_value_in_eur
   player_valuations.csv: current_club_id, player_club_domestic_competition_id
                (for rows with no earlier transfer these hold the 2026 club)
+Kept in the dataset but NOT model features (see SNAPSHOT_INFO):
+  players.csv: height_in_cm, position, sub_position, foot, country_of_citizenship
+The only field of players.csv that a feature uses is date_of_birth, which does not change over time.
 """
 import numpy as np
 import pandas as pd
@@ -278,8 +281,8 @@ def squad_features(keys, clubs, leagues):
 
 
 def player_static(keys, players, comps):
-    """Attributes that do not change over time (date of birth, foot, height; position is the
-    current one - a small caveat noted in the paper)."""
+    """Age at t, plus the five attributes that players.csv stores only as of 2026.
+    Only age is a model feature; the others are listed in SNAPSHOT_INFO."""
     p = keys[["player_id", "t", "league_t"]].merge(players, on="player_id", how="left")
     country = dict(zip(comps["competition_id"], comps["country_name"]))
     league_country = p["league_t"].map(country).astype("object")
@@ -326,11 +329,6 @@ def build_features(d: dict, verbose=True) -> pd.DataFrame:
 FEATURE_INFO = {
     # player
     "age": ("player", "Age in years at t (from date of birth)"),
-    "height_cm": ("player", "Height in cm (time-invariant)"),
-    "position": ("player", "Main position: Goalkeeper / Defender / Midfield / Attack"),
-    "sub_position": ("player", "Detailed position, e.g. Centre-Back, Left Winger"),
-    "foot": ("player", "Preferred foot"),
-    "is_foreign": ("player", "1 if citizenship differs from the country of the league at t"),
     # value history
     "log_value": ("value history", "log market value at t"),
     "log_value_6m_ago": ("value history", "log value of the last valuation dated 120-270 days before t"),
@@ -381,4 +379,20 @@ FEATURE_INFO = {
     "value_vs_league_median": ("club/league", "log_value - league_median_log_value"),
 }
 FEATURES = list(FEATURE_INFO)
-CATEGORICAL = ["position", "sub_position", "foot", "league_t"]
+CATEGORICAL = ["league_t"]
+
+# Attributes that players.csv stores only as they stand in the 2026 snapshot. The file has no dates for them, so
+# we cannot check what they were at t, and the "cut the future" test cannot check it either. They are therefore
+# NOT model features. They stay in the dataset for two uses only: error analysis by position, and one comparison
+# model that adds them back (notebook 06, D2).
+SNAPSHOT_INFO = {
+    "height_cm": "Height in cm",
+    "position": "Main position: Goalkeeper / Defender / Midfield / Attack",
+    "sub_position": "Detailed position, e.g. Centre-Back, Left Winger",
+    "foot": "Preferred foot",
+    "is_foreign": "1 if the citizenship stored in 2026 differs from the country of the league at t",
+}
+SNAPSHOT = list(SNAPSHOT_INFO)
+SNAPSHOT_CATEGORICAL = ["position", "sub_position", "foot"]
+# Same column order as in the first version of the study, so the comparison model is that version's model.
+FEATURES_PLUS_SNAPSHOT = ["age"] + SNAPSHOT + [f for f in FEATURES if f != "age"]

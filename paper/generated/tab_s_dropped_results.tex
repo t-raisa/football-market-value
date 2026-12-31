@@ -1,0 +1,33 @@
+\begin{table}[!h]
+\centering
+\caption{LightGBM results with the dropped observations taken into account (core test, complete windows)}
+\label{tab:s-dropped-results}
+\footnotesize
+\begin{tabular}{llrcccc}
+\toprule
+Age & Observations & $n$ & Skill vs.\ no change (\%) & Skill vs.\ curve (\%) & Mean error & Below (\%) \\
+\midrule
+all & kept & 7{,}409 & 19.4 [18.2, 20.6] & 8.1 [7.1, 9.2] & $-$0.02 & 54 \\
+all & kept, reweighted to stand for all & 7{,}409 & 21.6 [20.2, 23.1] & 8.8 [7.7, 10.0] & $-$0.04 & 53 \\
+all & dropped, valued again 14--18 months after $t$ & 1{,}961 & 19.2 [16.4, 21.7] & 7.8 [5.7, 9.9] & 0.06 & 57 \\
+all & dropped, last valued 6--10 months after $t$ & 405 & $-$6.0 [$-$17.7, 4.2] & $-$0.8 [$-$6.8, 4.8] & 0.25 & 77 \\
+all & kept and dropped together & 9{,}775 & 18.6 [17.3, 19.8] & 7.7 [6.6, 8.7] & 0.01 & 56 \\
+all & kept and dropped, model retrained with the wider rule & 9{,}775 & 19.0 [17.7, 20.2] & 7.9 [6.9, 8.9] & 0.00 & 55 \\
+\midrule
+$<$21 & kept & 1{,}110 & 18.7 [15.5, 21.8] & 11.2 [8.8, 13.7] & $-$0.18 & 47 \\
+$<$21 & kept, reweighted to stand for all & 1{,}110 & 22.7 [19.2, 25.9] & 11.6 [9.2, 14.2] & $-$0.26 & 43 \\
+$<$21 & dropped, valued again 14--18 months after $t$ & 334 & 14.8 [6.2, 21.8] & 9.8 [4.8, 14.4] & 0.02 & 57 \\
+$<$21 & dropped, last valued 6--10 months after $t$ & 102 & $-$89.4 [$-$146.0, $-$48.7] & 0.0 [$-$10.8, 11.0] & 0.47 & 88 \\
+$<$21 & kept and dropped together & 1{,}546 & 14.7 [11.4, 18.1] & 10.2 [7.8, 12.6] & $-$0.09 & 52 \\
+$<$21 & kept and dropped, model retrained with the wider rule & 1{,}546 & 15.0 [11.8, 18.3] & 10.3 [8.1, 12.4] & $-$0.11 & 51 \\
+\midrule
+30+ & kept & 1{,}295 & 46.9 [44.8, 48.9] & 2.9 [0.1, 5.5] & 0.14 & 63 \\
+30+ & kept, reweighted to stand for all & 1{,}295 & 47.7 [45.5, 49.9] & 2.7 [$-$0.6, 5.9] & 0.17 & 67 \\
+30+ & dropped, valued again 14--18 months after $t$ & 290 & 50.0 [46.3, 53.7] & 4.5 [$-$0.6, 9.3] & 0.17 & 66 \\
+30+ & dropped, last valued 6--10 months after $t$ & 95 & 49.7 [42.1, 56.7] & 3.8 [$-$8.1, 14.1] & 0.14 & 66 \\
+30+ & kept and dropped together & 1{,}680 & 47.6 [45.8, 49.4] & 3.2 [0.8, 5.8] & 0.14 & 64 \\
+30+ & kept and dropped, model retrained with the wider rule & 1{,}680 & 48.2 [46.3, 50.1] & 3.7 [1.1, 6.3] & 0.13 & 62 \\
+\bottomrule
+\end{tabular}
+\tablenote[0.92\textwidth]{Dropped observations are scored on their next valuation if it came 14--18 months after $t$, and otherwise on their last one 6--10 months after $t$. Mean error: forecast minus true log change. Below: share of true values below the forecast.}
+\end{table}

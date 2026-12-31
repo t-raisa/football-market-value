@@ -104,6 +104,7 @@ put("NVal", num(sizes.loc["val", "rows"], 0))
 put("NTest", num(sizes.loc["test", "rows"], 0))
 put("NTestPlayers", num(sizes.loc["test", "players"], 0))
 put("NTune", num(sizes.iloc[3]["rows"], 0))
+put("NCalRows", num(sizes.loc["train", "rows"] - sizes.iloc[3]["rows"], 0))      # calibration rows = training rows that are not tuning rows
 put("NNewLeagueRows", num(sizes.loc["extra test: new leagues (17)", "rows"], 0))
 
 lt = r("table06_leakage_cut_future_test")
@@ -139,7 +140,7 @@ def result_line(key, cikey, label, full=False):
              rank("Spearman_change", 2), rank("top10_rise_prec_%", 1), rank("top10_fall_prec_%", 1),
              num(x["MdAPE_%"], 1), num(x["within_20%"], 1)]
     if full:
-        cells += [num(x.R2_change, 2), num(x.MAE_eur / 1e6, 2)]
+        cells += [neg(num(x.R2_change, 2)), num(x.MAE_eur / 1e6, 2)]
     return " & ".join(cells) + r" \\"
 
 
@@ -153,14 +154,11 @@ put("BaseSame", num(100 * (chg == 0).mean(), 1))
 HEAD = (r"Model & MAE$_\Delta$ [95\% CI] & \multicolumn{2}{c}{Skill (\%) vs.} & $\rho$ & P@10$\uparrow$ & P@10$\downarrow$ "
         r"& MdAPE & $\pm$20\% ")
 HEAD2 = r" & & no change & curve [95\% CI] & & (\%) & (\%) & (\%) & (\%) "
-CAPTION = (r"Test results on the 14 core leagues (valuation dates from July 2024, %s observations, %s players). "
-           r"MAE$_\Delta$ is the mean absolute error of the 12-month log change, with a 95\%% player-level bootstrap CI. "
-           r"Skill is the share of the reference's MAE$_\Delta$ removed, where ``curve'' is the age $\times$ value curve, "
-           r"the best simple baseline on validation. $\rho$ is the Spearman correlation of predicted and true change. "
-           r"P@10$\uparrow$ and P@10$\downarrow$ give the share of the 10\%% largest predicted rises (falls) that truly rose (fell), "
-           r"with base rates of %s\%% and %s\%%. MdAPE is the median absolute percentage error of the value in euros. "
-           r"$\pm$20\%% is the share within 20\%% of the true value, with errors of exactly 20\%% counted as within because values are rounded.") % (
-    N["NTest"], N["NTestPlayers"], N["BaseRose"], N["BaseFell"])
+CAPTION = f"Test results on the 14 core leagues (valuation dates from July 2024, {N['NTest']} observations, {N['NTestPlayers']} players)"
+NOTE = (r"MAE$_\Delta$: mean absolute error of the 12-month log change, with a 95\%% player-level bootstrap CI. Skill: share of the reference's "
+        r"MAE$_\Delta$ removed, where ``curve'' is the age $\times$ value curve. $\rho$: Spearman correlation of predicted and true change. "
+        r"P@10$\uparrow$ ($\downarrow$): share of the 10\%% largest predicted rises (falls) that truly rose (fell), with base rates of "
+        r"%s\%% and %s\%%. MdAPE: median absolute percentage error in euros. $\pm$20\%%: share of forecasts within 20\%% of the true value.") % (N["BaseRose"], N["BaseFell"])
 lines = [result_line(*row) for row in MAIN_ROWS]
 lines.insert(2, r"\midrule")
 (OUT / "tab_results.tex").write_text(r"""\begin{table*}[t]
@@ -168,23 +166,23 @@ lines.insert(2, r"\midrule")
 \caption{%s}
 \label{tab:results}
 \footnotesize
-\setlength{\tabcolsep}{4pt}
-\resizebox{\textwidth}{!}{\begin{tabular}{lcccccccc}
+\begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccccccc@{}}
 \toprule
 %s\\
 %s\\
 \midrule
 %s
 \bottomrule
-\end{tabular}}
+\end{tabular*}
+\tablenote[\textwidth]{%s}
 \end{table*}
-""" % (CAPTION, HEAD, HEAD2, "\n".join(lines)))
+""" % (CAPTION, HEAD, HEAD2, "\n".join(lines), NOTE))
 
 # full version for the supplement (all simple baselines, the ensemble, R^2 of the change, MAE in euros)
 lines = [result_line(*row, full=True) for row in MAIN_ROWS + EXTRA_ROWS]
 (OUT / "tab_s_results_full.tex").write_text(r"""\begin{table}[!h]
 \centering
-\caption{All models and baselines on the core-league test set (columns as in the main results table of the paper, plus $R^2$ of the change and the MAE in EUR million). Momentum sometimes predicts extreme changes, which explains its very large euro error.}
+\caption{All models and baselines on the core-league test set}
 \label{tab:s-results}
 \footnotesize
 \resizebox{\textwidth}{!}{\begin{tabular}{lcccccccccc}
@@ -195,6 +193,7 @@ lines = [result_line(*row, full=True) for row in MAIN_ROWS + EXTRA_ROWS]
 %s
 \bottomrule
 \end{tabular}}
+\tablenote[0.92\textwidth]{Columns as in the main results table of the paper, plus $R^2$ of the change and the MAE in EUR million. Momentum sometimes predicts extreme changes, which explains its very large euro error.}
 \end{table}
 """ % (HEAD, HEAD2, "\n".join(lines)))
 
@@ -224,9 +223,40 @@ put("VsCurveLeagueCurve", num(res.loc["Age-value-league curve", "skill_vs_best_s
 put("VsCurveLeagueCurveCI", ci_str(ci16.loc["Age-value-league curve", "skill vs best simple 95% CI"]))
 put("MAEeurNaive", num(res.loc["Naive (no change)", "MAE_eur"] / 1e6, 2))
 put("MAEeurLGB", num(res.loc["LightGBM", "MAE_eur"] / 1e6, 2))
+put("MAEeurCurve", num(res.loc[BEST, "MAE_eur"] / 1e6, 2))
 a1 = r("tableA1_value_level_r2", index_col=0)
 put("RsqLevelNaive", num(a1.loc["Naive (no change)", "R2_value_level"], 2))
 put("RsqLevelLGB", num(a1.loc["LightGBM", "R2_value_level"], 2))
+# computing times: always those of the reference run (Apple M2, 8 GB), so a run on another machine does not change the paper
+tm = pd.read_csv(ROOT / "reference_results" / "times_models.csv").set_index("model")
+boost = tm.loc[["LightGBM", "XGBoost", "CatBoost"], "seconds tuning"] / 60
+put("TimeBoostMin", num(boost.min(), 1)); put("TimeBoostMax", num(boost.max(), 1)); put("TimeRF", num(tm.loc["Random Forest", "seconds tuning"] / 60, 1))
+sec = lambda x: num(x, 0) if x >= 9.5 else num(x, 1) if x >= 0.95 else num(x, 2)          # two significant digits, seconds
+put("TimeFitLGB", sec(tm.loc["LightGBM", "seconds final fit"])); put("TimePredLGB", sec(tm.loc["LightGBM", "seconds test forecast"]))
+put("TimeAll", num(pd.read_csv(ROOT / "reference_results" / "times_notebooks.csv")["seconds"].sum() / 60, 0))
+lines = []
+for key, name in [(BEST, r"Age $\times$ value curve"), ("Ridge regression", "Ridge regression"), ("Random Forest", "Random forest"), ("XGBoost", "XGBoost"),
+                  ("CatBoost", "CatBoost"), ("LightGBM", "LightGBM"), ("GRU (one seed)", "GRU (one seed)")]:
+    x = tm.loc[key]
+    tried = "--" if key == BEST else "1 (epochs)" if key.startswith("GRU") else str(int(x["settings tried"]))
+    tuning = "--" if key == BEST else sec(x["seconds tuning"])
+    lines.append(f"{name} & {tried} & {tuning} & {sec(x['seconds final fit'])} & {sec(x['seconds test forecast'])}" + r" \\")
+(OUT / "tab_s_times.tex").write_text(r"""\begin{table}[!h]
+\centering
+\caption{Computing times in seconds}
+\label{tab:s-times}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Model & Settings & Tuning & Final & Forecast for the \\
+ & tried & (all settings) & training & whole test set \\
+\midrule
+%s
+\bottomrule
+\end{tabular}
+\tablenote[0.92\textwidth]{Measured once on a laptop (Apple M2, 8~GB of memory) on battery power, in low-power mode. The GRU uses the built-in graphics unit, all other models the processor. Tuning fits \NTune{} observations per setting, the final training \NTrain{}. The full pipeline, with every check, table and figure, takes about \TimeAll{} minutes.}
+\end{table}
+""" % "\n".join(lines))
 gs = r("table12_gru_seeds", index_col=0)
 put("GRUsd", num(gs.loc["std", "MAE_change"], 3))
 best = pd.read_json(RES / "best_params.json")
@@ -250,7 +280,7 @@ for a, b, name in [("LightGBM", "CatBoost", "LGBCat"), ("LightGBM", "XGBoost", "
 t8 = r("table08_random_vs_time_split", index_col=[0, 1, 2])
 t18 = r("table18_split_comparison_ci", index_col=[0, 1])
 t9 = r("table09_random_split_leak_mechanism", index_col=0)
-rows = [("Time split (ours)", "Time split", "all test rows", "all test rows", "all"),
+rows = [("Time split", "Time split", "all test rows", "all test rows", "all"),
         ("Random rows", "Random 80/20 (rows)", "all test rows", "all test rows", "all"),
         ("", "Random 80/20 (rows)", "test rows with t ≥ 2024-07", "t ≥ 2024-07", "$t\\geq$ 7/2024"),
         ("Random players", "Random 80/20 (by player)", "all test rows", "all test rows", "all"),
@@ -261,27 +291,29 @@ for label, scheme, sub8, sub18, sub_label in rows:
     lg = t8.loc[(scheme, sub8, "LightGBM (untuned)")]
     s = t18.loc[(scheme, sub18)]
     lines.append(" & ".join([label, sub_label, num(nv.n, 0), num(nv.MAE_change, 3), num(lg.MAE_change, 3),
-                             f"{num(s['skill_vs_naive_%'])} {ci_str(s['skill 95% CI'])}",
-                             num(nv["within_20%"], 1), num(lg["within_20%"], 1)]) + r" \\")
+                             f"{num(s['skill_vs_naive_%'])} {ci_str(s['skill 95% CI'])}"]) + r" \\")
 (OUT / "tab_splits.tex").write_text(r"""\begin{table}[t]
 \centering
-\caption{The same model (LightGBM with fixed settings) under three splits of the core-league data. Skill is shown with a 95\%% player-level bootstrap CI. Because settings are fixed, the time-split numbers differ slightly from the tuned model in Table~\ref{tab:results}.}
+\caption{The same model under three splits of the core-league data}
 \label{tab:splits}
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\columnwidth}{!}{\begin{tabular}{llrccccc}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}llrccc@{}}
 \toprule
-Split & Test rows & $n$ & \multicolumn{2}{c}{MAE$_\Delta$} & Skill (\%%) & \multicolumn{2}{c}{$\pm$20\%% (\%%)} \\
- & & & Naive & LGBM & [95\%% CI] & Naive & LGBM \\
+Split & Test rows & $n$ & \multicolumn{2}{c}{MAE$_\Delta$} & Skill (\%%) \\
+ & & & no change & LightGBM & [95\%% CI] \\
 \midrule
 %s
 \bottomrule
-\end{tabular}}
+\end{tabular*}
+\tablenote{LightGBM with fixed settings, so the time-split numbers differ slightly from the tuned model in Table~\ref{tab:results}. The random splits draw from all \NCoreRows{} core-league observations. Skill is measured against no change, with a 95\%% player-level bootstrap CI.}
 \end{table}
 """ % "\n".join(lines))
 for scheme, short in [("Time split", "Time"), ("Random 80/20 (rows)", "Rows"), ("Random 80/20 (by player)", "Players")]:
     put(f"SplitSkill{short}", num(t18.loc[(scheme, "all test rows"), "skill_vs_naive_%"], 1))
     put(f"SplitMAE{short}", num(t8.loc[(scheme, "all test rows", "LightGBM (untuned)"), "MAE_change"], 3))
+put("SplitNRows", num(t8.loc[("Random 80/20 (rows)", "all test rows", "Naive (no change)"), "n"], 0))
+put("SplitNPlayers", num(t8.loc[("Random 80/20 (by player)", "all test rows", "Naive (no change)"), "n"], 0))
 put("SplitSkillRowsRecent", num(t18.loc[("Random 80/20 (rows)", "t ≥ 2024-07"), "skill_vs_naive_%"], 1))
 put("SplitSkillPlayersRecent", num(t18.loc[("Random 80/20 (by player)", "t ≥ 2024-07"), "skill_vs_naive_%"], 1))
 put("LeakLater", num(t9.loc["Random 80/20 (rows)", "player has a LATER row in train (%)"], 0))
@@ -302,7 +334,7 @@ for key, label in [("train", "Train"), ("val", "Validation"), ("test", "Test"),
     lines.append(f"{label} & {period} & {num(x.rows, 0)} & {num(x.players, 0)}" + r" \\")
 (OUT / "tab_data.tex").write_text(r"""\begin{table}[t]
 \centering
-\caption{Observations per split. Main experiments use the 14 core leagues; the extra test sets cover the same test period.}
+\caption{Observations per split}
 \label{tab:data}
 \footnotesize
 \resizebox{\columnwidth}{!}{\begin{tabular}{lcrr}
@@ -312,12 +344,13 @@ Split & Valuation date $t$ & Rows & Players \\
 %s
 \bottomrule
 \end{tabular}}
+\tablenote{The main experiments use the 14 core leagues. The extra test sets cover the same test period.}
 \end{table}
 """ % "\n".join(lines))
 
 (OUT / "tab_data_inline.tex").write_text(                 # supplement version: no scaling, may stay on page 1
     (OUT / "tab_data.tex").read_text().replace(r"\begin{table}[t]", r"\begin{table}[!h]")
-    .replace(r"\resizebox{\columnwidth}{!}{\begin{tabular}", r"\begin{tabular}").replace(r"\end{tabular}}", r"\end{tabular}"))
+    .replace(r"\resizebox{\columnwidth}{!}{\begin{tabular}", r"\begin{tabular}").replace(r"\end{tabular}}", r"\end{tabular}").replace(r"\tablenote{", r"\tablenote[0.46\textwidth]{"))
 
 # ----------------------------------------------------------------------------- groups, extra tests, unknown club
 g = r("table19_error_by_group")
@@ -364,7 +397,7 @@ for grp, short in [("value history", "Hist"), ("club/league", "Club"), ("player"
                    ("performance", "Perf"), ("transfers", "Transfers")]:
     put(f"Shap{short}", num(sg.loc[grp, "share_%"], 0))
 si = r("table21_shap_importance")
-READABLE = {"age": "age", "change_since_prev_valuation": "the change since the previous valuation",
+READABLE = {"age": "age", "change_since_prev_valuation": "the change since the last valuation",
             "value_vs_league_median": "the value relative to the league median",
             "n_valuations_so_far": "the number of past valuations",
             "days_since_last_appearance": "the days since the last match",
@@ -372,15 +405,17 @@ READABLE = {"age": "age", "change_since_prev_valuation": "the change since the p
 top5 = [READABLE.get(f, f.replace("_", " ")) for f in si.feature.head(5)]
 put("ShapTopFive", ", ".join(top5[:-1]) + " and " + top5[-1])
 fin_rank = si.set_index("feature").loc[["club_log_spend_3y", "club_log_income_3y", "club_net_spend_3y_m"], "rank"]
-put("ShapFinRankMin", str(int(fin_rank.min())))
-put("ShapFinRankMax", str(int(fin_rank.max())))
+ordinal = lambda n: f"{n}{'th' if 10 <= n % 100 <= 20 else {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th')}"
+put("ShapFinRankMin", ordinal(int(fin_rank.min())))
+put("ShapFinRankMax", ordinal(int(fin_rank.max())))
 
 ab = r("table26_feature_group_ablation", index_col=0)
 ab2 = r("table26b_club_spending_ablation", index_col=0)
 ov = r("table26c_club_spending_overlap", index_col=0)
 put("SpendTotalValueCorr", num(ov.loc["club_log_spend_3y", "club_log_total_value"], 2))
-rows = [("full model (50 features)", ab, "Full model"), ("without value history", ab, "No value history"),
-        ("without performance", ab, "No performance"), ("without player", ab, "No player attributes"),
+FULL = next(k for k in ab.index if k.startswith("full model"))
+rows = [(FULL, ab, "Full model"), ("without value history", ab, "No value history"),
+        ("without performance", ab, "No performance"), ("without age", ab, "No age"),
         ("without club/league", ab, "No club/league"), ("without transfers", ab, "No player transfer history"),
         ("without club finance (3 features)", ab2, "No club transfer finance (3)"),
         ("without club spending only", ab2, "Club spending removed"),
@@ -389,38 +424,43 @@ lines = []
 for key, src, label in rows:
     x = src.loc[key]
     if key.startswith("full"):
-        d, verdict = "--", "--"
+        d = "--"
     else:
         d = f"{num(x['ΔMAE vs full'], 4)} [{num(x['Δ 95% CI low'], 4)}, {num(x['Δ 95% CI high'], 4)}]".replace("-", "$-$")
-        verdict = {"no clear difference": "n.s.", "worse than full": "worse", "better than full": "better"}[x.verdict]
-    lines.append(f"{label} & {int(x.features)} & {num(x.MAE_change, 4)} & {d} & {verdict}" + r" \\")
+    lines.append(f"{label} & {int(x.features)} & {num(x.MAE_change, 4)} & {d}" + r" \\")
     if key.startswith("full"):
         lines.append(r"\midrule")
     if key == "without club spending only":            # snapshot attributes (notebook 06, D2)
-        t36 = r("table36_without_snapshot_features", index_col=0)
-        lo36, hi36 = (float(v) for v in re.findall(r"-?\d+\.\d+", t36.loc["difference (without − with)", "skill vs curve 95% CI"]))
-        v36 = "n.s." if lo36 <= 0 <= hi36 else "worse"
-        lines.append(f"Snapshot attributes removed (4) & 46 & {num(t36.iloc[1].MAE, 4)} & "
-                     f"{num(t36.loc['difference (without − with)', 'MAE'], 4)} [{num(lo36, 5)}, {num(hi36, 4)}] & {v36}" + r" \\")
-        put("SnapDiff", num(t36.loc["difference (without − with)", "MAE"], 4))
-        put("SnapDiffCI", f"[{num(lo36, 5)}, {num(hi36, 4)}]")
+        t36 = r("table36_snapshot_features_added", index_col=0)
+        d36, plus36 = t36.loc["difference (with − without)"], t36.iloc[1]
+        lo36, hi36 = (float(v) for v in re.findall(r"-?\d+\.\d+", d36["skill vs curve 95% CI"]))
+        small = lambda v: num(v, 5 if 0 < abs(v) < 5e-5 else 4)      # never round a non-zero limit to 0.0000
+        diff36, ci36 = num(d36["MAE"], 4).replace("-", "$-$"), f"[{small(lo36)}, {small(hi36)}]".replace("-", "$-$")
+        n36 = int(plus36.features) - int(t36.iloc[0].features)
+        lines.append(f"Snapshot attributes added ({n36}) & {int(plus36.features)} & {num(plus36.MAE, 4)} & {diff36} {ci36}" + r" \\")
+        put("SnapDiff", diff36); put("SnapDiffCI", ci36)
+        put("SnapGain", small(-d36["MAE"])); put("SnapGainCI", f"[{small(-hi36)}, {small(-lo36)}]".replace("-", "$-$"))       # error removed by adding them
+        put("SnapVsCurve", num(plus36["skill vs curve %"], 1)); put("SnapVsCurveCI", ci_str(plus36["skill vs curve 95% CI"]))
+        put("NFeaturesPlusSnap", str(int(plus36.features)))
 (OUT / "tab_ablation.tex").write_text(r"""\begin{table}[t]
 \centering
-\caption{Feature ablation (LightGBM, tuned settings, test 2024/25). $\Delta$MAE is the change versus the full model with a 95\%% paired player-level bootstrap CI. ``n.s.'' means the CI contains 0. Snapshot attributes are position, sub-position, height and foot.}
+\caption{Feature ablation (LightGBM, tuned settings, test 2024/25)}
 \label{tab:ablation}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
-\resizebox{\columnwidth}{!}{\begin{tabular}{lrcll}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrcl@{}}
 \toprule
-Variant & Features & MAE$_\Delta$ & $\Delta$MAE [95\%% CI] & Effect \\
+Variant & \# & MAE$_\Delta$ & $\Delta$MAE [95\%% CI] \\
 \midrule
 %s
 \bottomrule
-\end{tabular}}
+\end{tabular*}
+\tablenote{\#: number of features. $\Delta$MAE: change from the full model with a paired 95\%% player-level bootstrap CI (positive: larger error). Snapshot attributes: height, position, sub-position, foot and foreign status, known only as of 2026.}
 \end{table}
 """ % "\n".join(lines))
 for key, src, short in [("without value history", ab, "Hist"), ("without performance", ab, "Perf"),
-                        ("without player", ab, "Player"), ("without club/league", ab, "Club"),
+                        ("without age", ab, "Age"),
+                        ("without club/league", ab, "Club"),
                         ("without transfers", ab, "Transfers"), ("without club finance (3 features)", ab2, "Fin"),
                         ("value history only", ab, "HistOnly")]:
     put(f"Abl{short}", num(src.loc[key, "ΔMAE vs full"], 4))
@@ -434,25 +474,25 @@ t25c = r("table25c_rolling_lightgbm_vs_best_simple", index_col=0)
 lines = []
 for y in f24.index:
     nv, cv, lb = t25.loc[(y, "Naive")], t25.loc[(y, BEST)], t25.loc[(y, "LightGBM")]
-    lines.append(" & ".join([y, num(f24.loc[y, "train rows"], 0), num(nv.n, 0), num(nv.MAE_change, 3),
+    lines.append(" & ".join([y, num(f24.loc[y, "train rows"] / 1000, 1), num(nv.n / 1000, 1), num(nv.MAE_change, 3),
                              num(cv["skill_vs_naive_%"], 1),
                              f"{num(lb['skill_vs_naive_%'])} {ci_str(lb['skill 95% CI'])}",
                              f"{num(t25c.loc[y, 'skill vs best simple %'], 1)} {ci_str(t25c.loc[y, 'skill 95% CI'])}"]) + r" \\")
 (OUT / "tab_rolling.tex").write_text(r"""\begin{table}[t]
 \centering
-\caption{Rolling-origin evaluation over six test years, each with its own training and validation period (LightGBM with settings fixed in advance). Skill is shown with a 95\%% player-level bootstrap CI.}
+\caption{Rolling-origin evaluation over six test years}
 \label{tab:rolling}
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\columnwidth}{!}{\begin{tabular}{lrrcccc}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrcccc@{}}
 \toprule
-Test & Train & Test & No-change & \multicolumn{3}{c}{Skill (\%%)} \\
-year & rows & rows & MAE$_\Delta$ & curve vs.\ & LGBM vs.\ & LGBM vs.\ \\
- & & & & no change & no change & curve \\
+Test & \multicolumn{2}{c}{Rows (k)} & MAE$_\Delta$ & \multicolumn{2}{c}{Skill vs.\ no change} & vs.\ curve \\
+year & train & test & & curve & LightGBM & LightGBM \\
 \midrule
 %s
 \bottomrule
-\end{tabular}}
+\end{tabular*}
+\tablenote{Each year has its own training and validation period, and LightGBM settings were fixed in advance. k: thousands. MAE$_\Delta$: error of the no-change forecast. Skill in \%%, with a 95\%% player-level bootstrap CI.}
 \end{table}
 """ % "\n".join(lines))
 put("RollVsCurveMin", num(t25c["skill vs best simple %"].min(), 1))
@@ -513,7 +553,9 @@ put("GrpPosVsCurveMax", num(pos["skill_vs_best_%"].max(), 1))
 lgc = g[(g.grouping == "league") & (g.set == "core (in training)")]
 lgn = g[(g.grouping == "league") & (g.set == "new (not in training)")]
 put("CoreLgPosCount", str(int((lgc.skill_vs_best_lo > 0).sum())))
-put("CoreLgNeg", ", ".join(lgc.loc[lgc.skill_vs_best_hi < 0, "group"]) or "none")
+low = lgc[lgc["skill_vs_best_%"] < 0]; assert low.group.tolist() == ["SC1"], "the text names Scotland (SC1) as the only core league with a negative estimate"
+put("CoreLgLowSkill", neg(num(low["skill_vs_best_%"].iloc[0], 1)))
+put("CoreLgLowSkillCI", f"[{num(low.skill_vs_best_lo.iloc[0], 1)}, {num(low.skill_vs_best_hi.iloc[0], 1)}]".replace("-", "$-$"))
 put("NewLgPosCount", str(int((lgn.skill_vs_best_lo > 0).sum())))
 put("NewLgNegCount", str(int((lgn.skill_vs_best_hi < 0).sum())))
 
@@ -538,49 +580,49 @@ put("FullWinVsNaiveCI", ci_str(fwr["  95% CI"]))
 put("FullWinVsCurve", num(fwr["LightGBM skill vs curve %"], 1))
 put("FullWinVsCurveCI", ci_str(fwr["  95% CI "]))
 
-# forecast intervals: final uncalibrated (A) and calibrated by age group (D)
+# forecast intervals: uncalibrated (A), one correction per age group (D), separate corrections for the two ends per age group (E, reported)
 cal = r("table33_conformal_calibration")
 def calrow(prefix, group):
     return cal[(cal.interval.str.startswith(prefix)) & (cal.group == group)].iloc[0]
-A, D = calrow("A:", "all"), calrow("D:", "all")
-B_ = calrow("B:", "all")
+A, E = calrow("A:", "all"), calrow("E:", "all")
 put("IntCovRaw", num(A["coverage %"], 1)); put("IntCovRawCI", ci_str(A["coverage 95% CI"]))
-put("IntCovCal", num(D["coverage %"], 1)); put("IntCovCalCI", ci_str(D["coverage 95% CI"]))
-put("IntWidthCal", num(D["median width / value at t (%)"], 0))
-put("IntWidthIncrease", num(100 * (D["median width (log)"] / B_["median width (log)"] - 1), 0))
-put("IntPinballCal", num(D["mean pinball"], 3))
-U, O = calrow("D:", "age <21"), calrow("D:", "age 30+")
+put("IntCovCal", num(E["coverage %"], 1)); put("IntCovCalCI", ci_str(E["coverage 95% CI"]))
+put("IntWidthCal", num(E["median width / value at t (%)"], 0))
+put("IntPinballCal", num(E["mean pinball"], 3))
+U, O, O1 = calrow("E:", "age <21"), calrow("E:", "age 30+"), calrow("D:", "age 30+")
 put("IntCovCalU", num(U["coverage %"], 1)); put("IntCovCalUCI", ci_str(U["coverage 95% CI"]))
-put("IntCovCalC", num(O["coverage %"], 1))
+put("IntCovCalC", num(O["coverage %"], 1)); put("IntCovCalCCI", ci_str(O["coverage 95% CI"]))
 put("IntBelowC", num(O["below q10 %"], 1)); put("IntAboveC", num(O["above q90 %"], 1))
-put("IntAboveU", num(U["above q90 %"], 1))
+put("IntBelowOneC", num(O1["below q10 %"], 1)); put("IntAboveOneC", num(O1["above q90 %"], 1))
+put("IntWidthU", num(U["median width / value at t (%)"], 0)); put("IntWidthC", num(O["median width / value at t (%)"], 0))
 iv = r("table32_forecast_intervals", index_col=0)
 put("IntPinballRef", num(iv.loc["age × value percentiles", "mean pinball"], 3))
 put("IntPinballRaw", num(iv.loc["LightGBM quantile", "mean pinball"], 3))
-put("NCalRows", "12{,}799")
+B, C, D, E = ("B:", "uncalibrated"), ("C:", "one correction for all ages"), ("D:", "one correction per age group"), ("E:", "separate ends per age group (reported)")
 lines = []
-for grp_, glabel in [("all", "all"), ("age <21", "$<$21"), ("age 30+", "30+")]:
-    for prefix, label in [("A:", "final model, uncalibrated"), ("B:", "tuning-row model, uncalibrated"),
-                          ("C:", "B + calibration (overall)"), ("D:", "B + calibration (by age group)")]:
+for grp_, glabel, which in [("all", "all", [("A:", "uncalibrated, fitted on all training rows"), B, C, D, E]), ("age <21", "$<$21", [B, D, E]),
+                            ("age 21–25", "21--25", [B, D, E]), ("age 26–29", "26--29", [B, D, E]), ("age 30+", "30+", [B, D, E])]:
+    for prefix, label in which:
         x = calrow(prefix, grp_)
         lines.append(f"{glabel} & {label} & {num(x['coverage %'], 1)} {ci_str(x['coverage 95% CI'])} & "
-                     f"{num(x['below q10 %'], 1)} / {num(x['above q90 %'], 1)} & {num(x['median width (log)'], 2)} & "
+                     f"{num(x['below q10 %'], 1)} / {num(x['above q90 %'], 1)} & {num(x['median width / value at t (%)'], 0)} & "
                      f"{num(x['mean pinball'], 3)}" + r" \\")
     lines.append(r"\midrule")
 (OUT / "tab_s_calibration.tex").write_text(r"""\begin{table}[!h]
 \centering
-\caption{80\%% forecast intervals before and after conformal calibration (core test 2024/25). Calibration rows: %s training observations whose targets fall between July 2023 and June 2024, i.e. before the test period, and unseen by the calibrated model.}
+\caption{80\%% forecast intervals before and after conformal calibration (core test 2024/25)}
 \label{tab:s-calibration}
 \footnotesize
 \begin{tabular}{llcccc}
 \toprule
-Age & Interval & Coverage (\%%) [95\%% CI] & Below / above (\%%) & Median width (log) & Mean pinball \\
+Age & Calibration & Coverage (\%%) [95\%% CI] & Below / above (\%%) & Median width (\%% of value at $t$) & Mean pinball \\
 \midrule
 %s
 \bottomrule
 \end{tabular}
+\tablenote[0.92\textwidth]{Except for the first row, the quantile models are fitted on the tuning rows only and calibrated on the other \NCalRows{} training observations, whose targets fall between July 2023 and June 2024, before the test period. Below / above: share of true values outside the interval on each side (aim: 10\%% each).}
 \end{table}
-""" % (N["NCalRows"], "\n".join(lines[:-1])))
+""" % "\n".join(lines[:-1]))
 
 # real-fee check
 fee = r("table37_real_fee_check", index_col=0)
@@ -602,13 +644,45 @@ put("DropRateTest", num(tc["genuine drop rate (% of complete-window rows)"], 1))
 put("DropTest", num(tc["dropped: no valuation in window"], 0))
 put("DropTestComplete", num(tc["kept"] + tc["dropped: no valuation in window"], 0))
 put("KeptPartial", num(tc["kept (window partly after data end)"], 0))
-lc = r("table29_dropped_rows_later_change", index_col=0)
-k_, d_ = lc.loc["kept (12-month target), all"], lc.loc["genuine drops with a later valuation ≤18m, all"]
-put("DropFell", num(d_["fell %"], 0)); put("DropRose", num(d_["rose %"], 0))
-put("KeptFell", num(k_["fell %"], 0)); put("KeptRose", num(k_["rose %"], 0))
-ba = pd.read_csv(RES / "table29b_dropped_rows_later_change_by_age.csv", header=[0, 1], index_col=0)
-put("DropYoungMedian", num(ba.loc["<21", ("median", "dropped")], 2))
-put("KeptYoungMedian", num(ba.loc["<21", ("median", "kept")], 2))
+who, why = r("table28c_dropped_vs_kept_core_test", index_col=0), r("table28d_why_dropped_core_test", index_col=0)["value"]
+put("DropMain", num(why["drop rate, main rounds (%)"], 0)); put("DropBetween", num(why["drop rate, in-between rounds (%)"], 0))
+put("DropLateShare", num(why["   in % of the dropped"], 0)); put("DropNone", num(why["no valuation 6-18 months after t"], 0))
+for row, short in [("under 21 (%)", "Young"), ("worth under EUR 1m (%)", "Cheap")]:
+    put(f"DropShare{short}", num(who.loc[row, "dropped"], 0)); put(f"KeptShare{short}", num(who.loc[row, "kept"], 0))
+chg29 = r("table29c_later_change_core_test", index_col=[0, 1])["median log change"]
+put("DropYoungLate", num(chg29[("dropped, valued again 14-18 months after t", "<21")], 2)); put("KeptYoungMedian", num(chg29[("kept", "<21")], 2))
+dr = r("table31b_results_with_dropped_rows", index_col=[0, 1])
+SETS = [("kept (as in the paper)", "Kept", "kept"), ("kept, reweighted to stand for all", "Rew", "kept, reweighted to stand for all"),
+        ("dropped, valued again 14-18 months after t", "Late", "dropped, valued again 14--18 months after $t$"),
+        ("dropped, last valued 6-10 months after t", "Early", "dropped, last valued 6--10 months after $t$"),
+        ("kept + dropped", "All", "kept and dropped together"),
+        ("kept + dropped, model retrained with the same rule", "Retrained", "kept and dropped, model retrained with the wider rule")]
+lines = []
+for age, short_age, label_age in [("all", "", "all"), ("<21", "U", "$<$21"), ("30+", "C", "30+")]:
+    for key, short, label in SETS:
+        x = dr.loc[(age, key)]
+        put(f"Drop{short}Skill{short_age}", num(x["skill vs curve %"], 1).replace("-", "$-$")); put(f"Drop{short}Skill{short_age}CI", ci_str(x["  95% CI "]))
+        lines.append(f"{label_age} & {label} & {num(x['rows'], 0)} & {neg(num(x['skill vs no change %'], 1))} {ci_str(x['  95% CI'])} & "
+                     f"{neg(num(x['skill vs curve %'], 1))} {ci_str(x['  95% CI '])} & {neg(num(x['mean error (forecast - actual)'], 2))} & {num(x['actual below forecast %'], 0)}" + r" \\")
+    lines.append(r"\midrule")
+early = dr.loc[("all", "dropped, last valued 6-10 months after t")]
+put("DropEarly", num(early["rows"], 0)); put("DropEarlyShare", num(100 * early["rows"] / (tc["kept"] + tc["dropped: no valuation in window"]), 0))
+put("DropEarlyBelow", num(early["actual below forecast %"], 0))
+(OUT / "tab_s_dropped_results.tex").write_text(r"""\begin{table}[!h]
+\centering
+\caption{LightGBM results with the dropped observations taken into account (core test, complete windows)}
+\label{tab:s-dropped-results}
+\footnotesize
+\begin{tabular}{llrcccc}
+\toprule
+Age & Observations & $n$ & Skill vs.\ no change (\%%) & Skill vs.\ curve (\%%) & Mean error & Below (\%%) \\
+\midrule
+%s
+\bottomrule
+\end{tabular}
+\tablenote[0.92\textwidth]{Dropped observations are scored on their next valuation if it came 14--18 months after $t$, and otherwise on their last one 6--10 months after $t$. Mean error: forecast minus true log change. Below: share of true values below the forecast.}
+\end{table}
+""" % "\n".join(lines[:-1]))
 lines = []
 for period in ["train", "val", "test", "all periods"]:
     x = dc.loc[("14 core leagues", period)]
@@ -617,7 +691,7 @@ for period in ["train", "val", "test", "all periods"]:
                  f"{num(x['genuine drop rate (% of complete-window rows)'], 1)}" + r" \\")
 (OUT / "tab_s_dropped.tex").write_text(r"""\begin{table}[!h]
 \centering
-\caption{Observations kept and dropped (14 core leagues, valuation dates from July 2014). A genuine drop has a fully observable 10--14-month window without a valuation in it; data-end drops have no target yet because the data end in June 2026.}
+\caption{Observations kept and dropped (14 core leagues, valuation dates from July 2014)}
 \label{tab:s-dropped}
 \footnotesize
 \begin{tabular}{lrrrrr}
@@ -628,6 +702,7 @@ Period & Kept & Kept (window partly & Genuine & Dropped at & Genuine drop \\
 %s
 \bottomrule
 \end{tabular}
+\tablenote[0.92\textwidth]{A genuine drop has a fully observable 10--14-month window without a valuation in it. Data-end drops have no target yet because the data end in June 2026.}
 \end{table}
 """ % "\n".join(lines))
 
@@ -640,21 +715,21 @@ put("NewNoApp", num(nc.loc["17 new leagues (test)", "no appearance on record (%)
 np_ = r("table35_new_leagues_without_performance")
 def nlrow(test_set, model):
     return np_[(np_["test set"] == test_set) & (np_.model == model)].iloc[0]
-full_nl, noperf_nl = nlrow("17 new leagues", "LightGBM (all 50 features)"), nlrow("17 new leagues", "LightGBM without performance")
+full_nl, noperf_nl = nlrow("17 new leagues", "LightGBM (main model)"), nlrow("17 new leagues", "LightGBM without performance")
 put("NewVsCurve", num(full_nl["skill vs curve %"], 1)); put("NewVsCurveCI", ci_str(full_nl["  CI "]))
 put("NewVsNaive", num(full_nl["skill vs no change %"], 1))
 put("NewNoPerfVsCurve", num(noperf_nl["skill vs curve %"], 1)); put("NewNoPerfVsCurveCI", ci_str(noperf_nl["  CI "]))
 put("NewCurveVsNaive", num(nlrow("17 new leagues", "age × value curve")["skill vs no change %"], 1))
 lines = []
 for ts in ["14 core leagues", "17 new leagues"]:
-    for model in ["age × value curve", "LightGBM (all 50 features)", "LightGBM without performance"]:
+    for model in ["age × value curve", "LightGBM (main model)", "LightGBM without performance"]:
         x = nlrow(ts, model)
         vc = "--" if model.startswith("age") else f"{num(x['skill vs curve %'], 1)} {ci_str(x['  CI '])}"
         lines.append(f"{ts} & {tex(model)} & {num(x.MAE, 4)} & {num(x['skill vs no change %'], 1)} {ci_str(x['  CI'])} & {vc}" + r" \\")
     lines.append(r"\midrule")
 (OUT / "tab_s_newleagues.tex").write_text(r"""\begin{table}[!h]
 \centering
-\caption{Test results with and without the performance features. In the 17 new leagues, on average only %s\%% of the 365-day window has match data, and %s\%% of observations show zero minutes (core leagues: %s\%%).}
+\caption{Test results with and without the performance features}
 \label{tab:s-newleagues}
 \footnotesize
 \begin{tabular}{llccc}
@@ -664,11 +739,12 @@ Test set & Model & MAE$_\Delta$ & Skill vs.\ no change (\%%) & Skill vs.\ curve 
 %s
 \bottomrule
 \end{tabular}
+\tablenote[0.92\textwidth]{In the 17 new leagues, on average only \NewWindowCov\%% of the 365-day window has match data, and \NewZeroMin\%% of observations show zero minutes (core leagues: \CoreZeroMin\%%).}
 \end{table}
-""" % (N["NewWindowCov"], N["NewZeroMin"], N["CoreZeroMin"], "\n".join(lines[:-1])))
+""" % "\n".join(lines[:-1]))
 
 # reproducibility counts
-put("NResultTables", str(len(list((ROOT / "reference_results").glob("*.csv"))) + len(list((ROOT / "reference_results").glob("*.json")))))
+put("NResultTables", str(len(list((ROOT / "reference_results").glob("table*.csv")))))
 put("NFigures", str(len(list((ROOT / "figures").glob("*.png")))))
 
 # ----------------------------------------------------------------------------- ties at exactly 20%
@@ -702,5 +778,7 @@ Feature & Group & Description \\
 # ----------------------------------------------------------------------------- write macros
 body = "\n".join(rf"\newcommand{{\{k}}}{{{v}}}" for k, v in N.items())
 (OUT / "numbers.tex").write_text("% Generated by scripts/make_paper_assets.py from results/ - do not edit by hand.\n"
-                                 "\\providecommand{\\xspace}{}\n" + body + "\n")
+                                 "\\providecommand{\\xspace}{}\n" + body + "\n"
+                                 "% explanation below a table, in normal letters (captions are set in small capitals)\n"
+                                 "\\newcommand{\\tablenote}[2][\\columnwidth]{\\par\\vspace{2pt}\\parbox{#1}{\\footnotesize #2}}\n")
 print(f"wrote {len(N)} numbers and {len(list(OUT.glob('tab_*.tex')))} tables to {OUT.relative_to(ROOT)}")

@@ -1,10 +1,5 @@
 feature,group,description,type,missing_%
 age,player,Age in years at t (from date of birth),numeric,0.0
-height_cm,player,Height in cm (time-invariant),numeric,1.2
-position,player,Main position: Goalkeeper / Defender / Midfield / Attack,categorical,0.0
-sub_position,player,"Detailed position, e.g. Centre-Back, Left Winger",categorical,0.1
-foot,player,Preferred foot,categorical,2.8
-is_foreign,player,1 if citizenship differs from the country of the league at t,numeric,59.7
 log_value,value history,log market value at t,numeric,0.0
 log_value_6m_ago,value history,log value of the last valuation dated 120-270 days before t,numeric,17.9
 log_value_12m_ago,value history,log value of the last valuation dated 300-450 days before t,numeric,21.4

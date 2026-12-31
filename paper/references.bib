@@ -1,19 +1,30 @@
-% Related work (bibliographic details checked against publisher / repository pages, Oct 2026)
+% References in IEEE style: abbreviated journal names, issue month for journals, "Art. no." for article numbers.
+% Every entry was checked in Dec 2026 against Crossref, the NeurIPS and ACL proceedings pages, JMLR or arXiv.
+
+% IEEE style: more than six authors are shortened to the first author and "et al."
+@IEEEtranBSTCTL{IEEE:control,
+  CTLuse_forced_etal       = "yes",
+  CTLmax_names_forced_etal = "6",
+  CTLnames_show_etal       = "1"
+}
+
+% ---------- football player values
 
 @article{mueller2017beyond,
   author  = {M{\"u}ller, Oliver and Simons, Alexander and Weinmann, Markus},
-  title   = {Beyond crowd judgments: Data-driven estimation of market value in association football},
-  journal = {European Journal of Operational Research},
+  title   = {Beyond crowd judgments: {Data}-driven estimation of market value in association football},
+  journal = {Eur. J. Oper. Res.},
   volume  = {263},
   number  = {2},
   pages   = {611--624},
+  month   = dec,
   year    = {2017},
   doi     = {10.1016/j.ejor.2017.05.005}
 }
 
 @article{alasadi2022predict,
   author  = {Al-Asadi, Mustafa A. and Ta{\c{s}}demir, {\c{S}}akir},
-  title   = {Predict the Value of Football Players Using {FIFA} Video Game Data and Machine Learning Techniques},
+  title   = {Predict the value of football players using {FIFA} video game data and machine learning techniques},
   journal = {IEEE Access},
   volume  = {10},
   pages   = {22631--22645},
@@ -23,68 +34,228 @@
 
 @article{aydemir2022ensembling,
   author  = {Aydemir, Ay{\c{s}}e Elvan and Ta{\c{s}}kaya Temizel, Tu{\u{g}}ba and Temizel, Alptekin},
-  title   = {A Machine Learning Ensembling Approach to Predicting Transfer Values},
-  journal = {SN Computer Science},
+  title   = {A machine learning ensembling approach to predicting transfer values},
+  journal = {SN Comput. Sci.},
   volume  = {3},
-  pages   = {201},
+  number  = {3},
+  month   = may,
   year    = {2022},
+  note    = {{Art. no. 201}},
   doi     = {10.1007/s42979-022-01095-z}
 }
 
 @article{mchale2023estimating,
   author  = {McHale, Ian G. and Holmes, Benjamin},
   title   = {Estimating transfer fees of professional footballers using advanced performance metrics and machine learning},
-  journal = {European Journal of Operational Research},
+  journal = {Eur. J. Oper. Res.},
   volume  = {306},
   number  = {1},
   pages   = {389--399},
-  year    = {2023}
+  month   = apr,
+  year    = {2023},
+  doi     = {10.1016/j.ejor.2022.06.033}
 }
 
 @misc{huang2023explainable,
   author        = {Huang, Chunyang and Zhang, Shaoliang},
-  title         = {Explainable artificial intelligence model for identifying Market Value in Professional Soccer Players},
+  title         = {Explainable artificial intelligence model for identifying market value in professional soccer players},
   year          = {2023},
   eprint        = {2311.04599},
   archivePrefix = {arXiv},
-  howpublished  = {arXiv:2311.04599}
+  note          = {arXiv:2311.04599}
 }
 
 @article{vanarem2025forecasting,
-  author  = {van Arem, K. W. and Goes-Smit, Floris and S{\"o}hl, J.},
-  title   = {Forecasting the Future Development in Quality and Value of Professional Football Players},
-  journal = {Applied Sciences},
+  author  = {van Arem, Koen and Goes-Smit, Floris and S{\"o}hl, Jakob},
+  title   = {Forecasting the future development in quality and value of professional football players},
+  journal = {Appl. Sci.},
   volume  = {15},
   number  = {16},
-  pages   = {8916},
+  month   = aug,
   year    = {2025},
+  note    = {{Art. no. 8916}},
   doi     = {10.3390/app15168916}
 }
 
-% Data
+@article{yigit2020xgboost,
+  author  = {Yigit, Ahmet Talha and Samak, Baris and Kaya, Tolga},
+  title   = {An {XGBoost}-lasso ensemble modeling approach to football player value assessment},
+  journal = {J. Intell. Fuzzy Syst.},
+  volume  = {39},
+  number  = {5},
+  pages   = {6303--6314},
+  month   = nov,
+  year    = {2020},
+  doi     = {10.3233/JIFS-189098}
+}
+
+@article{behravan2021novel,
+  author  = {Behravan, Iman and Razavi, Seyed Mohammad},
+  title   = {A novel machine learning method for estimating football players' value in the transfer market},
+  journal = {Soft Comput.},
+  volume  = {25},
+  number  = {3},
+  pages   = {2499--2511},
+  month   = feb,
+  year    = {2021},
+  doi     = {10.1007/s00500-020-05319-3}
+}
+
+@article{coates2022wisdom,
+  author  = {Coates, Dennis and Parshakov, Petr},
+  title   = {The wisdom of crowds and transfer market values},
+  journal = {Eur. J. Oper. Res.},
+  volume  = {301},
+  number  = {2},
+  pages   = {523--534},
+  month   = sep,
+  year    = {2022},
+  doi     = {10.1016/j.ejor.2021.10.046}
+}
+
+@article{franceschi2024determinants,
+  author  = {Franceschi, Maxence and Brocard, Jean-Fran{\c{c}}ois and Follert, Florian and Gouguet, Jean-Jacques},
+  title   = {Determinants of football players' valuation: {A} systematic review},
+  journal = {J. Econ. Surv.},
+  volume  = {38},
+  number  = {3},
+  pages   = {577--600},
+  month   = jul,
+  year    = {2024},
+  doi     = {10.1111/joes.12552}
+}
+
+@article{baouan2025what,
+  author  = {Baouan, Ali and Bismuth, Elsa and Bohbot, Aur{\`e}le and Coustou, Sebastien and Lacome, Mathieu and Rosenbaum, Mathieu},
+  title   = {What should clubs monitor to predict the future value of football players?},
+  journal = {Int. J. Sports Sci. Coaching},
+  month   = dec,
+  year    = {2025},
+  note    = {early access, doi: 10.1177/17479541251397642},
+  doi     = {10.1177/17479541251397642}
+}
+
+@article{tamim2025machine,
+  author  = {Tamim, Abdullah and Jahan, Md. Wadud and Chowdhury, Md. Rashid Shahriar and Hossain, Ahammad and Rahman, Md. Mizanur and Imon, A. H. M. Rahmatullah},
+  title   = {Machine learning-driven market value prediction for {European} football players},
+  journal = {J. Comput. Math. Data Sci.},
+  volume  = {15},
+  month   = jun,
+  year    = {2025},
+  note    = {{Art. no. 100118}},
+  doi     = {10.1016/j.jcmds.2025.100118}
+}
+
+@article{khalife2025dynamic,
+  author  = {Khalife, Danielle and Yammine, Jad and Chbat, Elias and Zaki, Chamseddine and Jabbour Al Maalouf, Nada},
+  title   = {Dynamic financial valuation of football players: {A} machine learning approach across career stages},
+  journal = {Int. J. Financial Stud.},
+  volume  = {13},
+  number  = {2},
+  month   = jun,
+  year    = {2025},
+  note    = {{Art. no. 111}},
+  doi     = {10.3390/ijfs13020111}
+}
+
+@article{fotache2026machine,
+  author  = {Fotache, Marin and Cojocariu, Irina and Bertea, Armand},
+  title   = {Machine learning for the prediction of football players' market value in five {European} leagues},
+  journal = {Appl. Sci.},
+  volume  = {16},
+  number  = {10},
+  month   = may,
+  year    = {2026},
+  note    = {{Art. no. 5035}},
+  doi     = {10.3390/app16105035}
+}
+
+@article{wang2026predicting,
+  author  = {Wang, YuDong and Wu, Chao and Wang, YiXuan},
+  title   = {Predicting player transfer market value with ensemble machine learning models},
+  journal = {Sci. Rep.},
+  volume  = {16},
+  number  = {1},
+  month   = aug,
+  year    = {2026},
+  note    = {{Art. no. 37367}},
+  doi     = {10.1038/s41598-026-59753-8}
+}
+
+@article{zareba2025decoding,
+  author  = {Zar{\k{e}}ba, Micha{\l} and Pi{\l}ka, Tomasz and G{\'o}recki, Tomasz and Grzelak, Bart{\l}omiej and Dyczkowski, Krzysztof},
+  title   = {Decoding defensive performance: {A} machine learning approach to football player valuation},
+  journal = {J. Big Data},
+  volume  = {12},
+  number  = {1},
+  month   = dec,
+  year    = {2025},
+  note    = {{Art. no. 275}},
+  doi     = {10.1186/s40537-025-01302-7}
+}
+
+@article{poli2024statistical,
+  author  = {Poli, Raffaele and Besson, Roger and Ravenel, Lo{\"i}c},
+  title   = {Statistical modeling of football players' transfer fees worldwide},
+  journal = {Int. J. Financial Stud.},
+  volume  = {12},
+  number  = {3},
+  month   = sep,
+  year    = {2024},
+  note    = {{Art. no. 93}},
+  doi     = {10.3390/ijfs12030093}
+}
+
+@article{li2026interpretable,
+  author  = {Li, Yisheng and Ayanso, Anteneh and Yuan, Shuai and Kusy, Martin and Kerwin, Shannon},
+  title   = {When interpretable machine learning meets the beautiful game: {A} predictive analytics approach to soccer player valuation in the transfer market},
+  journal = {Sport, Bus. Manag., Int. J.},
+  volume  = {16},
+  number  = {2},
+  pages   = {240--261},
+  month   = feb,
+  year    = {2026},
+  doi     = {10.1108/SBM-05-2025-0108}
+}
+
+@article{bunker2022application,
+  author  = {Bunker, Rory and Susnjak, Teo},
+  title   = {The application of machine learning techniques for predicting match results in team sport: {A} review},
+  journal = {J. Artif. Intell. Res.},
+  volume  = {73},
+  pages   = {1285--1322},
+  month   = apr,
+  year    = {2022},
+  doi     = {10.1613/jair.1.13509}
+}
+
+% ---------- data
 
 @misc{kaggle_transfermarkt,
   author       = {{davidcariboo}},
-  title        = {Football Data from {Transfermarkt}},
-  howpublished = {Kaggle dataset, \url{https://www.kaggle.com/datasets/davidcariboo/player-scores}},
-  note         = {Version with CSV files dated 2026-09-05; accessed October 2026},
-  year         = {2026}
+  title        = {Football data from {Transfermarkt}},
+  howpublished = {Kaggle},
+  month        = {Sep. 5,},
+  year         = {2026},
+  note         = {accessed: Oct. 2026},
+  url          = {https://www.kaggle.com/datasets/davidcariboo/player-scores}
 }
 
-% Methods
+% ---------- models and methods
 
 @inproceedings{ke2017lightgbm,
   author    = {Ke, Guolin and Meng, Qi and Finley, Thomas and Wang, Taifeng and Chen, Wei and Ma, Weidong and Ye, Qiwei and Liu, Tie-Yan},
-  title     = {{LightGBM}: A Highly Efficient Gradient Boosting Decision Tree},
-  booktitle = {Advances in Neural Information Processing Systems 30},
+  title     = {{LightGBM}: {A} highly efficient gradient boosting decision tree},
+  booktitle = {Proc. Adv. Neural Inf. Process. Syst.},
+  volume    = {30},
   pages     = {3146--3154},
   year      = {2017}
 }
 
 @inproceedings{chen2016xgboost,
   author    = {Chen, Tianqi and Guestrin, Carlos},
-  title     = {{XGBoost}: A Scalable Tree Boosting System},
-  booktitle = {Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining},
+  title     = {{XGBoost}: {A} scalable tree boosting system},
+  booktitle = {Proc. 22nd ACM SIGKDD Int. Conf. Knowl. Discovery Data Mining},
   pages     = {785--794},
   year      = {2016},
   doi       = {10.1145/2939672.2939785}
@@ -92,33 +263,39 @@
 
 @inproceedings{prokhorenkova2018catboost,
   author    = {Prokhorenkova, Liudmila and Gusev, Gleb and Vorobev, Aleksandr and Dorogush, Anna Veronika and Gulin, Andrey},
-  title     = {{CatBoost}: unbiased boosting with categorical features},
-  booktitle = {Advances in Neural Information Processing Systems 31},
+  title     = {{CatBoost}: {Unbiased} boosting with categorical features},
+  booktitle = {Proc. Adv. Neural Inf. Process. Syst.},
+  volume    = {31},
+  pages     = {6638--6648},
   year      = {2018}
 }
 
 @article{breiman2001random,
   author  = {Breiman, Leo},
-  title   = {Random Forests},
-  journal = {Machine Learning},
+  title   = {Random forests},
+  journal = {Mach. Learn.},
   volume  = {45},
   number  = {1},
   pages   = {5--32},
-  year    = {2001}
+  month   = oct,
+  year    = {2001},
+  doi     = {10.1023/A:1010933404324}
 }
 
 @inproceedings{cho2014gru,
   author    = {Cho, Kyunghyun and van Merri{\"e}nboer, Bart and Gulcehre, Caglar and Bahdanau, Dzmitry and Bougares, Fethi and Schwenk, Holger and Bengio, Yoshua},
-  title     = {Learning Phrase Representations using {RNN} Encoder--Decoder for Statistical Machine Translation},
-  booktitle = {Proceedings of the 2014 Conference on Empirical Methods in Natural Language Processing (EMNLP)},
+  title     = {Learning phrase representations using {RNN} encoder--decoder for statistical machine translation},
+  booktitle = {Proc. Conf. Empirical Methods Natural Lang. Process. (EMNLP)},
   pages     = {1724--1734},
-  year      = {2014}
+  year      = {2014},
+  doi       = {10.3115/v1/D14-1179}
 }
 
 @inproceedings{lundberg2017unified,
   author    = {Lundberg, Scott M. and Lee, Su-In},
-  title     = {A Unified Approach to Interpreting Model Predictions},
-  booktitle = {Advances in Neural Information Processing Systems 30},
+  title     = {A unified approach to interpreting model predictions},
+  booktitle = {Proc. Adv. Neural Inf. Process. Syst.},
+  volume    = {30},
   pages     = {4765--4774},
   year      = {2017}
 }
@@ -126,11 +303,13 @@
 @article{lundberg2020trees,
   author  = {Lundberg, Scott M. and Erion, Gabriel and Chen, Hugh and DeGrave, Alex and Prutkin, Jordan M. and Nair, Bala and Katz, Ronit and Himmelfarb, Jonathan and Bansal, Nisha and Lee, Su-In},
   title   = {From local explanations to global understanding with explainable {AI} for trees},
-  journal = {Nature Machine Intelligence},
+  journal = {Nature Mach. Intell.},
   volume  = {2},
   number  = {1},
   pages   = {56--67},
-  year    = {2020}
+  month   = jan,
+  year    = {2020},
+  doi     = {10.1038/s42256-019-0138-9}
 }
 
 @article{kapoor2023leakage,
@@ -139,187 +318,51 @@
   journal = {Patterns},
   volume  = {4},
   number  = {9},
-  pages   = {100804},
+  month   = sep,
   year    = {2023},
+  note    = {{Art. no. 100804}},
   doi     = {10.1016/j.patter.2023.100804}
 }
 
 @article{pedregosa2011scikit,
   author  = {Pedregosa, Fabian and Varoquaux, Ga{\"e}l and Gramfort, Alexandre and Michel, Vincent and Thirion, Bertrand and Grisel, Olivier and Blondel, Mathieu and Prettenhofer, Peter and Weiss, Ron and Dubourg, Vincent and Vanderplas, Jake and Passos, Alexandre and Cournapeau, David and Brucher, Matthieu and Perrot, Matthieu and Duchesnay, {\'E}douard},
-  title   = {Scikit-learn: Machine Learning in {P}ython},
-  journal = {Journal of Machine Learning Research},
+  title   = {Scikit-learn: {Machine} learning in {Python}},
+  journal = {J. Mach. Learn. Res.},
   volume  = {12},
   pages   = {2825--2830},
+  month   = oct,
   year    = {2011}
-}
-
-% Added after review (details checked via Crossref, Oct 2026)
-
-@article{yigit2020xgboost,
-  author  = {Yigit, Ahmet Talha and Samak, Baris and Kaya, Tolga},
-  title   = {An {XGBoost}-lasso ensemble modeling approach to football player value assessment},
-  journal = {Journal of Intelligent \& Fuzzy Systems},
-  volume  = {39},
-  number  = {5},
-  pages   = {6303--6314},
-  year    = {2020},
-  doi     = {10.3233/JIFS-189098}
-}
-
-@article{behravan2021novel,
-  author  = {Behravan, Iman and Razavi, Seyed Mohammad},
-  title   = {A novel machine learning method for estimating football players' value in the transfer market},
-  journal = {Soft Computing},
-  volume  = {25},
-  number  = {3},
-  pages   = {2499--2511},
-  year    = {2021},
-  doi     = {10.1007/s00500-020-05319-3}
-}
-
-% Added in the final revision (details checked via Crossref, OpenAlex and the
-% NeurIPS proceedings pages, Oct 2026)
-
-@article{coates2022wisdom,
-  author  = {Coates, Dennis and Parshakov, Petr},
-  title   = {The wisdom of crowds and transfer market values},
-  journal = {European Journal of Operational Research},
-  volume  = {301},
-  number  = {2},
-  pages   = {523--534},
-  year    = {2022},
-  doi     = {10.1016/j.ejor.2021.10.046}
-}
-
-@article{franceschi2024determinants,
-  author  = {Franceschi, Maxence and Brocard, Jean-Fran{\c{c}}ois and Follert, Florian and Gouguet, Jean-Jacques},
-  title   = {Determinants of football players' valuation: A systematic review},
-  journal = {Journal of Economic Surveys},
-  volume  = {38},
-  number  = {3},
-  pages   = {577--600},
-  year    = {2024},
-  doi     = {10.1111/joes.12552}
-}
-
-@article{baouan2025what,
-  author  = {Baouan, Ali and Bismuth, Elsa and Bohbot, Aur{\`e}le and Coustou, Sebastien and Lacome, Mathieu and Rosenbaum, Mathieu},
-  title   = {What should clubs monitor to predict the future value of football players?},
-  journal = {International Journal of Sports Science \& Coaching},
-  year    = {2025},
-  note    = {Online first, doi: 10.1177/17479541251397642},
-  doi     = {10.1177/17479541251397642}
-}
-
-@article{tamim2025machine,
-  author  = {Tamim, Abdullah and Jahan, Md. Wadud and Chowdhury, Md. Rashid Shahriar and Hossain, Ahammad and Rahman, Md. Mizanur and Imon, A. H. M. Rahmatullah},
-  title   = {Machine learning-driven market value prediction for {European} football players},
-  journal = {Journal of Computational Mathematics and Data Science},
-  volume  = {15},
-  pages   = {100118},
-  year    = {2025},
-  doi     = {10.1016/j.jcmds.2025.100118}
-}
-
-@article{khalife2025dynamic,
-  author  = {Khalife, Danielle and Yammine, Jad and Chbat, Elias and Zaki, Chamseddine and Jabbour Al Maalouf, Nada},
-  title   = {Dynamic Financial Valuation of Football Players: A Machine Learning Approach Across Career Stages},
-  journal = {International Journal of Financial Studies},
-  volume  = {13},
-  number  = {2},
-  pages   = {111},
-  year    = {2025},
-  doi     = {10.3390/ijfs13020111}
-}
-
-@article{fotache2026machine,
-  author  = {Fotache, Marin and Cojocariu, Irina and Bertea, Armand},
-  title   = {Machine Learning for the Prediction of Football Players' Market Value in Five {European} Leagues},
-  journal = {Applied Sciences},
-  volume  = {16},
-  number  = {10},
-  pages   = {5035},
-  year    = {2026},
-  doi     = {10.3390/app16105035}
-}
-
-@article{wang2026predicting,
-  author  = {Wang, YuDong and Wu, Chao and Wang, YiXuan},
-  title   = {Predicting player transfer market value with ensemble machine learning models},
-  journal = {Scientific Reports},
-  year    = {2026},
-  note    = {Online first, doi: 10.1038/s41598-026-59753-8},
-  doi     = {10.1038/s41598-026-59753-8}
-}
-
-@article{zareba2025decoding,
-  author  = {Zar{\k{e}}ba, Micha{\l} and Pi{\l}ka, Tomasz and G{\'o}recki, Tomasz and Grzelak, Bart{\l}omiej and Dyczkowski, Krzysztof},
-  title   = {Decoding defensive performance: a machine learning approach to football player valuation},
-  journal = {Journal of Big Data},
-  volume  = {12},
-  number  = {1},
-  pages   = {275},
-  year    = {2025},
-  doi     = {10.1186/s40537-025-01302-7}
-}
-
-@article{poli2024statistical,
-  author  = {Poli, Raffaele and Besson, Roger and Ravenel, Lo{\"i}c},
-  title   = {Statistical Modeling of Football Players' Transfer Fees Worldwide},
-  journal = {International Journal of Financial Studies},
-  volume  = {12},
-  number  = {3},
-  pages   = {93},
-  year    = {2024},
-  doi     = {10.3390/ijfs12030093}
-}
-
-@article{li2026interpretable,
-  author  = {Li, Yisheng and Ayanso, Anteneh and Yuan, Shuai and Kusy, Martin and Kerwin, Shannon},
-  title   = {When interpretable machine learning meets the beautiful game: a predictive analytics approach to soccer player valuation in the transfer market},
-  journal = {Sport, Business and Management: An International Journal},
-  volume  = {16},
-  number  = {2},
-  pages   = {240--261},
-  year    = {2026},
-  doi     = {10.1108/SBM-05-2025-0108}
-}
-
-@article{bunker2022application,
-  author  = {Bunker, Rory and Susnjak, Teo},
-  title   = {The Application of Machine Learning Techniques for Predicting Match Results in Team Sport: A Review},
-  journal = {Journal of Artificial Intelligence Research},
-  volume  = {73},
-  pages   = {1285--1322},
-  year    = {2022},
-  doi     = {10.1613/jair.1.13509}
 }
 
 @inproceedings{romano2019conformalized,
   author    = {Romano, Yaniv and Patterson, Evan and Cand{\`e}s, Emmanuel},
-  title     = {Conformalized Quantile Regression},
-  booktitle = {Advances in Neural Information Processing Systems 32},
+  title     = {Conformalized quantile regression},
+  booktitle = {Proc. Adv. Neural Inf. Process. Syst.},
+  volume    = {32},
+  pages     = {3543--3553},
   year      = {2019}
 }
 
 @article{mackinnon2023cluster,
   author  = {MacKinnon, James G. and Nielsen, Morten {\O}rregaard and Webb, Matthew D.},
-  title   = {Cluster-robust inference: A guide to empirical practice},
-  journal = {Journal of Econometrics},
+  title   = {Cluster-robust inference: {A} guide to empirical practice},
+  journal = {J. Econometrics},
   volume  = {232},
   number  = {2},
   pages   = {272--299},
+  month   = feb,
   year    = {2023},
   doi     = {10.1016/j.jeconom.2022.04.001}
 }
 
 @article{cerqueira2020evaluating,
   author  = {Cerqueira, Vitor and Torgo, Luis and Mozeti{\v{c}}, Igor},
-  title   = {Evaluating time series forecasting models: an empirical study on performance estimation methods},
-  journal = {Machine Learning},
+  title   = {Evaluating time series forecasting models: {An} empirical study on performance estimation methods},
+  journal = {Mach. Learn.},
   volume  = {109},
   number  = {11},
   pages   = {1997--2028},
+  month   = nov,
   year    = {2020},
   doi     = {10.1007/s10994-020-05910-7}
 }
@@ -327,16 +370,20 @@
 @inproceedings{grinsztajn2022why,
   author    = {Grinsztajn, L{\'e}o and Oyallon, Edouard and Varoquaux, Ga{\"e}l},
   title     = {Why do tree-based models still outperform deep learning on typical tabular data?},
-  booktitle = {Advances in Neural Information Processing Systems 35 (Datasets and Benchmarks Track)},
-  year      = {2022}
+  booktitle = {Proc. Adv. Neural Inf. Process. Syst.},
+  volume    = {35},
+  pages     = {507--520},
+  year      = {2022},
+  doi       = {10.52202/068431-0037}
 }
 
 @article{shwartzziv2022tabular,
   author  = {Shwartz-Ziv, Ravid and Armon, Amitai},
-  title   = {Tabular data: Deep learning is not all you need},
-  journal = {Information Fusion},
+  title   = {Tabular data: {Deep} learning is not all you need},
+  journal = {Inf. Fusion},
   volume  = {81},
   pages   = {84--90},
+  month   = may,
   year    = {2022},
   doi     = {10.1016/j.inffus.2021.11.011}
 }

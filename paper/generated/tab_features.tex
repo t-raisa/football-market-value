@@ -1,6 +1,6 @@
 \begin{table*}[t]
 \centering
-\caption{The 50 features. Every feature uses only records dated on or before the valuation date $t$.}
+\caption{The 45 features. Every feature uses only records dated on or before the valuation date $t$.}
 \label{tab:features}
 \scriptsize
 \begin{tabular}{llp{11.5cm}}
@@ -8,11 +8,6 @@
 Feature & Group & Description \\
 \midrule
 \texttt{age} & player & Age in years at t (from date of birth) \\
-\texttt{height\_cm} & player & Height in cm (time-invariant) \\
-\texttt{position} & player & Main position: Goalkeeper / Defender / Midfield / Attack \\
-\texttt{sub\_position} & player & Detailed position, e.g. Centre-Back, Left Winger \\
-\texttt{foot} & player & Preferred foot \\
-\texttt{is\_foreign} & player & 1 if citizenship differs from the country of the league at t \\
 \texttt{log\_value} & value history & log market value at t \\
 \texttt{log\_value\_6m\_ago} & value history & log value of the last valuation dated 120-270 days before t \\
 \texttt{log\_value\_12m\_ago} & value history & log value of the last valuation dated 300-450 days before t \\

@@ -1,6 +1,6 @@
 scheme,test rows,n,players,MAE_change,skill_vs_naive_%,skill 95% CI
-Time split,all test rows,12167,6292,0.3981,17.1,"[15.7, 18.5]"
-Random 80/20 (rows),all test rows,27266,12636,0.3594,19.7,"[18.9, 20.5]"
-Random 80/20 (rows),t ≥ 2024-07,2472,2197,0.3722,23.8,"[21.3, 26.1]"
-Random 80/20 (by player),all test rows,27268,4058,0.3733,17.5,"[16.4, 18.5]"
-Random 80/20 (by player),t ≥ 2024-07,2512,1287,0.403,19.7,"[16.7, 22.6]"
+Time split,all test rows,12167,6292,0.3988,16.9,"[15.6, 18.3]"
+Random 80/20 (rows),all test rows,27266,12636,0.3615,19.2,"[18.4, 20.0]"
+Random 80/20 (rows),t ≥ 2024-07,2472,2197,0.3755,23.1,"[20.7, 25.6]"
+Random 80/20 (by player),all test rows,27268,4058,0.3725,17.7,"[16.6, 18.6]"
+Random 80/20 (by player),t ≥ 2024-07,2512,1287,0.3989,20.6,"[17.6, 23.4]"

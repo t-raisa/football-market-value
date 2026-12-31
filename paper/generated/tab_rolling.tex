@@ -1,21 +1,21 @@
 \begin{table}[t]
 \centering
-\caption{Rolling-origin evaluation over six test years, each with its own training and validation period (LightGBM with settings fixed in advance). Skill is shown with a 95\% player-level bootstrap CI.}
+\caption{Rolling-origin evaluation over six test years}
 \label{tab:rolling}
 \footnotesize
-\setlength{\tabcolsep}{2.5pt}
-\resizebox{\columnwidth}{!}{\begin{tabular}{lrrcccc}
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrcccc@{}}
 \toprule
-Test & Train & Test & No-change & \multicolumn{3}{c}{Skill (\%)} \\
-year & rows & rows & MAE$_\Delta$ & curve vs.\ & LGBM vs.\ & LGBM vs.\ \\
- & & & & no change & no change & curve \\
+Test & \multicolumn{2}{c}{Rows (k)} & MAE$_\Delta$ & \multicolumn{2}{c}{Skill vs.\ no change} & vs.\ curve \\
+year & train & test & & curve & LightGBM & LightGBM \\
 \midrule
-2019/20 & 48{,}312 & 11{,}868 & 0.443 & 8.2 & 11.5 [10.3, 12.7] & 3.6 [2.6, 4.4] \\
-2020/21 & 58{,}580 & 15{,}286 & 0.452 & 6.6 & 13.4 [12.4, 14.4] & 7.3 [6.5, 8.0] \\
-2021/22 & 71{,}442 & 13{,}355 & 0.443 & 7.9 & 15.8 [14.4, 17.1] & 8.6 [7.5, 9.7] \\
-2022/23 & 86{,}687 & 12{,}691 & 0.467 & 9.7 & 14.2 [12.7, 15.6] & 5.0 [4.0, 6.0] \\
-2023/24 & 99{,}933 & 11{,}711 & 0.462 & 11.0 & 14.7 [13.3, 16.2] & 4.2 [3.0, 5.3] \\
-2024/25 & 112{,}775 & 12{,}167 & 0.480 & 12.0 & 17.1 [15.7, 18.4] & 5.8 [4.8, 6.8] \\
+2019/20 & 48.3 & 11.9 & 0.443 & 8.2 & 11.4 [10.2, 12.7] & 3.5 [2.6, 4.3] \\
+2020/21 & 58.6 & 15.3 & 0.452 & 6.6 & 12.9 [12.0, 13.9] & 6.8 [6.0, 7.5] \\
+2021/22 & 71.4 & 13.4 & 0.443 & 7.9 & 15.4 [14.0, 16.8] & 8.2 [7.1, 9.3] \\
+2022/23 & 86.7 & 12.7 & 0.467 & 9.7 & 14.1 [12.6, 15.5] & 4.9 [3.9, 5.9] \\
+2023/24 & 99.9 & 11.7 & 0.462 & 11.0 & 14.3 [12.9, 15.8] & 3.7 [2.7, 4.9] \\
+2024/25 & 112.8 & 12.2 & 0.480 & 12.0 & 16.9 [15.5, 18.2] & 5.6 [4.6, 6.5] \\
 \bottomrule
-\end{tabular}}
+\end{tabular*}
+\tablenote{Each year has its own training and validation period, and LightGBM settings were fixed in advance. k: thousands. MAE$_\Delta$: error of the no-change forecast. Skill in \%, with a 95\% player-level bootstrap CI.}
 \end{table}

@@ -1,0 +1,16 @@
+observations,age,rows,median log change,rose %,fell %
+kept,all,7409.0,-0.065,37.077,50.358
+kept,<21,1110.0,0.405,64.775,21.441
+kept,21–25,3105.0,0.0,48.406,38.519
+kept,26–29,1899.0,-0.182,25.645,60.716
+kept,30+,1295.0,-0.47,2.934,88.34
+"dropped, valued again 14-18 months after t",all,1961.0,0.0,38.297,49.159
+"dropped, valued again 14-18 months after t",<21,334.0,0.288,61.976,21.257
+"dropped, valued again 14-18 months after t",21–25,801.0,0.036,50.062,36.954
+"dropped, valued again 14-18 months after t",26–29,536.0,-0.182,24.813,62.127
+"dropped, valued again 14-18 months after t",30+,290.0,-0.539,3.448,91.034
+"dropped, last valued 6-10 months after t",all,405.0,-0.134,19.506,55.802
+"dropped, last valued 6-10 months after t",<21,102.0,0.0,32.353,24.51
+"dropped, last valued 6-10 months after t",21–25,129.0,0.0,28.682,48.837
+"dropped, last valued 6-10 months after t",26–29,79.0,-0.182,10.127,69.62
+"dropped, last valued 6-10 months after t",30+,95.0,-0.47,1.053,87.368

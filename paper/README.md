@@ -1,8 +1,8 @@
 # Paper draft (IEEE conference template)
 
 - `main.tex`: the paper (IEEEtran, conference mode).
-- `supplement.tex`: supplementary material: split sizes, the full feature list, all baselines and models, interval calibration, dropped observations, the new-league check, and four extra figures.
-- `references.bib`: the bibliography. The related-work entries were checked against publisher or repository pages.
+- `supplement.tex`: supplementary material: split sizes, the full feature list, all baselines and models, interval calibration, dropped observations, the new-league check, computing times, and four extra figures.
+- `references.bib`: the bibliography. All entries were checked against publisher, proceedings or archive records in December 2026.
 - `generated/`: **do not edit by hand.** `numbers.tex` holds every number quoted in the text, and the `tab_*.tex` files hold the result tables. They are rebuilt from `results/` by:
 
   ```bash
@@ -28,7 +28,7 @@ cd paper && ~/miniforge3/envs/football/bin/tectonic main.tex && ~/miniforge3/env
 1. Upload the `paper/` folder and the `figures/` folder, keeping both at the same level. Alternatively, copy the figures used into `paper/figures/`: `main.tex` uses `fig07` and `fig09`, and `supplement.tex` uses `fig08`, `fig12`, `fig13` and `fig15`.
 2. Set the compiler to pdfLaTeX. BibTeX runs automatically.
 
-## Still to do before submission
+## Two versions
 
-- The PDFs are anonymous for double-blind review. `anonymous.tex` hides the author block and the GitHub link (https://github.com/t-raisa/football-market-value, public, MIT license) in both `main.tex` and `supplement.tex`. For the camera-ready version, change `\anonymoustrue` to `\anonymousfalse` in `anonymous.tex` and recompile.
-- The main paper is 6 pages including references. Check the venue's exact limit (some count references separately).
+- `anonymous.tex` is the switch. `\anonymousfalse` gives the final version with the authors and the GitHub link. `\anonymoustrue` gives an anonymous version for a blind review. It works for `main.tex` and `supplement.tex`. Change it and recompile.
+- The paper uses A4 paper and has 6 pages including references, which is the limit of the conference.

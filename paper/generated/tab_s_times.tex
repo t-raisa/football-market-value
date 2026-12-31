@@ -1,0 +1,21 @@
+\begin{table}[!h]
+\centering
+\caption{Computing times in seconds}
+\label{tab:s-times}
+\footnotesize
+\begin{tabular}{lrrrr}
+\toprule
+Model & Settings & Tuning & Final & Forecast for the \\
+ & tried & (all settings) & training & whole test set \\
+\midrule
+Age $\times$ value curve & -- & -- & 0.04 & 0.01 \\
+Ridge regression & 6 & 4.5 & 1.0 & 0.02 \\
+Random forest & 9 & 435 & 50 & 0.14 \\
+XGBoost & 10 & 94 & 6.7 & 0.06 \\
+CatBoost & 9 & 140 & 15 & 0.01 \\
+LightGBM & 15 & 120 & 5.4 & 0.09 \\
+GRU (one seed) & 1 (epochs) & 20 & 12 & 0.02 \\
+\bottomrule
+\end{tabular}
+\tablenote[0.92\textwidth]{Measured once on a laptop (Apple M2, 8~GB of memory) on battery power, in low-power mode. The GRU uses the built-in graphics unit, all other models the processor. Tuning fits \NTune{} observations per setting, the final training \NTrain{}. The full pipeline, with every check, table and figure, takes about \TimeAll{} minutes.}
+\end{table}

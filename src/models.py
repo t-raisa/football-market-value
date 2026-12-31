@@ -177,7 +177,9 @@ def tune_and_fit(spec, tune_df, val_df, final_df, log=print):
     best_trees = None if pd.isna(best_trees) else int(best_trees)
     Xf, yf = xy(final_df)
     final = spec()
+    t0 = time.time()
     final.fit(best_p, Xf, yf, n_trees=best_trees)
+    final.fit_seconds = time.time() - t0
     return final, best_p, best_trees, tlog
 
 

@@ -27,6 +27,7 @@ if [ "${1:-}" != "--check" ]; then
   else
     echo "   same version as the paper"
   fi
+  times="notebook,seconds"
   for nb in 01_setup_data 02_features 03_models 04_analysis 05_robustness 06_review_checks; do
     start=$(date +%s)
     echo "== running notebooks/$nb.ipynb"
@@ -34,8 +35,10 @@ if [ "${1:-}" != "--check" ]; then
       --ExecutePreprocessor.timeout=10800 --ExecutePreprocessor.kernel_name=football \
       "notebooks/$nb.ipynb" > /dev/null 2>&1 || { echo "   FAILED: open the notebook to see the error"; exit 1; }
     if grep -q '"output_type": "error"' "notebooks/$nb.ipynb"; then echo "   FAILED: error output in notebook"; exit 1; fi
-    echo "   done in $(( $(date +%s) - start )) s"
+    took=$(( $(date +%s) - start )); times="$times"$'\n'"$nb,$took"
+    echo "   done in $took s"
   done
+  echo "$times" > results/times_notebooks.csv      # wall-clock times of this run
 fi
 
 "$PYTHON" scripts/check_results.py

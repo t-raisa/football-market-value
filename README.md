@@ -11,7 +11,7 @@ Everything here is built from a free public dataset. One script checks the data 
 | `notebooks/` | `01_setup_data` → `02_features` → `03_models` → `04_analysis` → `05_robustness` → `06_review_checks` (run in this order) |
 | `src/` | Shared code (see the list below) |
 | `results/` | All result tables (CSV), `best_params.json`, `best_simple_baseline.json`, `note_dropped_rows.md` |
-| `figures/` | All figures (PNG, 300 dpi) |
+| `figures/` | All figures (PNG, 300 dpi; the six figures used in the paper and the supplement have 600 dpi) |
 | `reference_results/` | Copy of `results/` used by the reproducibility check |
 | `data/raw_checksums.sha256` | SHA-256 of the dataset version used in the paper (the zip and every CSV inside it) |
 | `run_all.sh` | Checks the data version, runs all notebooks, compares all tables with the reference, and builds the paper |
@@ -84,7 +84,7 @@ conda run -n football python -m ipykernel install --user --name football --displ
 This does four things, in order:
 1. checks that the zip is the paper's dataset version (it stops if not, unless `ALLOW_OTHER_DATA=1`);
 2. runs notebooks 01–06, saving their outputs in place;
-3. compares every table in `results/` with `reference_results/` (numbers must agree to 1e-6; columns that only record run time are ignored);
+3. compares every table in `results/` with `reference_results/` (numbers must agree to 1e-6; run times are not compared, neither the time columns nor the files `times_models.csv` and `times_notebooks.csv`);
 4. regenerates the paper's numbers and tables and compiles `paper/main.pdf` and `paper/supplement.pdf`.
 
 If your conda environment is not in `~/miniforge3/envs/football`, set `FOOTBALL_ENV_BIN` to its `bin` folder first. To only run the table comparison:
@@ -93,16 +93,16 @@ If your conda environment is not in `~/miniforge3/envs/football`, set `FOOTBALL_
 ./run_all.sh --check
 ```
 
-**Run time on an Apple M2 (8 GB):** about 16 minutes in total, on an otherwise idle machine. It runs comfortably on an 8 GB machine.
+**Run time on an Apple M2 (8 GB):** about 24 minutes in total, on battery power in low-power mode. An earlier run on an idle, plugged-in machine took about 16 minutes. The paper quotes the times of this run, which are stored in `reference_results/times_models.csv` and `times_notebooks.csv`. A run on another machine writes its own times to `results/` and does not change the paper.
 
 | notebook | what it does | time |
 |---|---|---|
-| 01_setup_data | CSV (inside the zip) → Parquet with small data types | 13 s |
-| 02_features | dataset, 50 leak-free features, splits, leakage tests | 27 s |
-| 03_models | split comparison, simple baselines, tuning, all models, GRU, extra test sets | 11 min |
-| 04_analysis | bootstrap CIs, error by group, SHAP, "undervalued" check, ranking vs age rules | 15 s |
-| 05_robustness | 6 test years (rolling origin), feature-group and club-spending ablation | 2.5 min |
-| 06_review_checks | dropped rows, forecast intervals + conformal calibration, weak-spot checks | 1.5 min |
+| 01_setup_data | CSV (inside the zip) → Parquet with small data types | 20 s |
+| 02_features | dataset, 45 leak-free features, splits, leakage tests | 41 s |
+| 03_models | split comparison, simple baselines, tuning, all models, GRU, extra test sets, computing times | 17 min |
+| 04_analysis | bootstrap CIs, error by group, SHAP, "undervalued" check, ranking vs age rules | 25 s |
+| 05_robustness | 6 test years (rolling origin), feature-group and club-spending ablation | 3.2 min |
+| 06_review_checks | dropped rows, forecast intervals + conformal calibration, weak-spot checks | 2.6 min |
 
 **Reproducibility notes**
 - The random seed is 42 everywhere (`src/config.py`). LightGBM runs in deterministic mode.
@@ -115,9 +115,10 @@ If your conda environment is not in `~/miniforge3/envs/football`, set `FOOTBALL_
 - **Target:** log of the valuation closest to *t* + 365 days (± 60 days). Models predict the **12-month log change**.
 - **No leakage.** Every feature uses only records dated ≤ *t*, which is checked by a "cut the future" test in notebook 02. Snapshot columns are not used:
   - `contract_expiration_date`, `international_caps` and the current club/value columns in `players.csv`;
+  - `height_in_cm`, `position`, `sub_position`, `foot` and `country_of_citizenship` in `players.csv`. They are kept only to group errors by position and for one comparison model that adds them back;
   - the club/league columns in `player_valuations.csv`, which for players without an earlier transfer hold the 2026 club.
 
-  Instead, "club at *t*" is rebuilt from transfers and matches.
+  Instead, "club at *t*" is rebuilt from transfers and matches. The only field of `players.csv` behind a feature is the date of birth, which does not change over time.
 - **Leagues:** the main experiments use the **14 leagues** with match data for the whole period (first match before 2013). The other 17 leagues (data only from 2024/25) form an extra test set.
 - **Time split:**
   - train: valuation date before July 2023, with target before July 2024;
@@ -129,7 +130,8 @@ If your conda environment is not in `~/miniforge3/envs/football`, set `FOOTBALL_
   - age × value × league curve;
   - momentum (full and damped).
 - **Models:** Ridge, Random Forest, XGBoost, LightGBM, CatBoost, and a small GRU over the last 10 valuations.
-- **Forecast intervals:** quantile LightGBM (10/50/90%), with conformal calibration by age group. The calibration rows' targets all lie before the test period.
+- **Forecast intervals:** quantile LightGBM (10/50/90%), with conformal calibration by age group: one correction for both ends, or a separate correction for each end. The calibration rows' targets all lie before the test period.
+- **Dropped rows:** an observation without a valuation 10–14 months after *t* has no target. Notebook 06 checks how much this matters: by reweighting the kept rows, by testing on valuations 6–18 months after *t*, and by retraining with that wider rule.
 - **Uncertainty:** all confidence intervals come from a **player-level bootstrap** (1,000 draws).
 
 ## 5. Where each result is
@@ -147,9 +149,10 @@ If your conda environment is not in `~/miniforge3/envs/football`, set `FOOTBALL_
 | "Undervalued" check, ranking vs age rules | table23, table23b | fig12 |
 | Several test years (rolling origin) | table24, table25, table25b, table25c | fig13 |
 | Feature-group and club-spending ablation | table26, table26b, table26c | fig14 |
-| Dropped rows (selection), full-window sensitivity | table27–table31, `note_dropped_rows.md` | – |
-| Forecast intervals and conformal calibration | table32, table32b, table33 | fig15 |
+| Dropped rows: who and why, results with them counted, full-window sensitivity | table27–table31c, `note_dropped_rows.md` | – |
+| Forecast intervals and conformal calibration (one or separate corrections for the two ends) | table32, table32b, table33, table33b | fig15 |
 | New-league feature gap, snapshot features, real fees | table34–table37 | – |
+| Computing times | times_models, times_notebooks | – |
 
 ## License
 

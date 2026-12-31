@@ -68,8 +68,8 @@ def apply_plot_style() -> None:
     })
 
 
-def savefig(fig, name: str) -> Path:
-    """Save a matplotlib figure as a 300-dpi PNG in figures/."""
+def savefig(fig, name: str, dpi: int = FIG_DPI) -> Path:
+    """Save a matplotlib figure as a PNG in figures/ (300 dpi; the figures used in the paper use 600)."""
     path = FIGURES / f"{name}.png"
-    fig.savefig(path, dpi=FIG_DPI, bbox_inches="tight")
+    fig.savefig(path, dpi=dpi, bbox_inches="tight")
     return path

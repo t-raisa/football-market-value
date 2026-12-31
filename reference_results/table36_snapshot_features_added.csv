@@ -1,0 +1,4 @@
+model,features,trees,MAE,skill vs no change %,skill vs curve %,skill vs curve 95% CI
+"LightGBM, main model (45 features)",45.0,270.0,0.3955,17.5991,6.4119,"[5.6, 7.2]"
+LightGBM with the 5 snapshot attributes added (50 features),50.0,430.0,0.3939,17.9447,6.8044,"[6.0, 7.7]"
+difference (with − without),,,-0.0017,,,"MAE diff CI [-0.002685, -0.000603]"

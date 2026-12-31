@@ -1,0 +1,14 @@
+,"kept, unweighted","kept, weighted"
+age,0.011,0.002
+log_value,0.044,0.021
+minutes_365,0.035,0.011
+days_since_last_appearance,-0.026,0.002
+n_valuations_so_far,0.003,0.011
+change_since_prev_valuation,-0.05,0.001
+club_log_total_value,0.031,0.01
+in-between round,-0.372,-0.011
+CHECK: AUC of kept vs dropped,,0.916
+CHECK: smallest chance among kept rows,,0.072
+CHECK: largest weight,,13.8
+CHECK: effective number of rows,,5360.0
+CHECK: sum of weights / all rows,,0.999

@@ -1,7 +1,7 @@
 """Compare every table in results/ with the reference copy in reference_results/.
 
 Numbers must agree to 1e-6 (relative and absolute); text must be identical.
-Columns that only record run time ("seconds") are ignored.
+Columns that only record run time ("seconds") are ignored, and so are the two files with computing times (times_*.csv).
 Exit code 0 = everything reproduced, 1 = at least one table differs or is missing.
 Note: the GRU is trained on the Apple GPU (MPS), which is not guaranteed to be bit-for-bit
 deterministic across machines or PyTorch versions, so GRU rows may differ slightly elsewhere.
@@ -42,7 +42,7 @@ def compare(a: pd.DataFrame, b: pd.DataFrame) -> str:
 
 
 def main() -> int:
-    refs = sorted(REF.glob("*.csv")) + sorted(REF.glob("*.json"))
+    refs = sorted(p for p in REF.glob("*.csv") if not p.name.startswith("times_")) + sorted(REF.glob("*.json"))
     if not refs:
         print("no reference tables found in reference_results/")
         return 1
